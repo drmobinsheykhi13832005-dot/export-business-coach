@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>پروپوزال پلتفرم بیزنس کوچینگ صادرات (نسخه ۲.۰)</title>
+
+    <!-- ===== کتابخانه‌ها ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+
+    <style>
+        /* ============================================================
+               لایه اول: استایل‌های اصلی (دست نخورده)
+               ============================================================ */
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-Regular.woff2') format('woff2');
+            font-weight: 400;
+        }
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-Bold.woff2') format('woff2');
+            font-weight: 700;
+        }
+
+        /* متغیرهای اصلی (با پشتیبانی از دارک‌مود) */
+        :root {
+            --primary: #0F4C5C;
+            --primary-light: #1A6E82;
+            --primary-dark: #0A2E3A;
+            --accent: #D48C2C;
+            --accent-light: #F0A83A;
+            --bg: #F4F8FA;
+            --surface: rgba(255, 255, 255, 0.65);
+            --surface-solid: #FFFFFF;
+            --text: #1A2E3A;
+            --text-secondary: #3A5A6A;
+            --text-muted: #7A9AAA;
+            --border: rgba(208, 222, 232, 0.4);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --shadow: 0 8px 32px rgba(15, 76, 92, 0.06);
+            --shadow-lg: 0 20px 60px rgba(15, 76, 92, 0.10);
+            --glass-bg: rgba(255, 255, 255, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0F1A22;
+            --surface: rgba(26, 46, 58, 0.6);
+            --surface-solid: #1A2E3A;
+            --text: #E8F0F5;
+            --text-secondary: #B0C8D8;
+            --text-muted: #6A8A9A;
+            --border: rgba(42, 74, 90, 0.5);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.7);
+            --glass-bg: rgba(26, 46, 58, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+
+        /* ریست و پایه */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+            font-size: 15px;
+            transition: background var(--transition), color var(--transition);
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ============================================================
+               لایه دوم: المان‌های جدید (UI/UX حرفه‌ای)
+               ============================================================ */
+
+        /* ---- ۱. صفحه لودینگ ---- */
+        #loading {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: var(--primary-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #loading.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #loading .logo {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #fff, var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        #loading .sub {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-bottom: 28px;
+            -webkit-text-fill-color: white;
+        }
+        #loading .bar-track {
+            width: 240px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        #loading .bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        #loading .percent {
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            -webkit-text-fill-color: white;
+        }
+
+        /* ---- ۲. نوار پیشرفت مطالعه ---- */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            z-index: 9998;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        /* ---- ۳. منوی کناری شناور ---- */
+        .sidebar {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 12px 8px;
+            border-radius: 40px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .sidebar a {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            transition: var(--transition);
+            display: block;
+            position: relative;
+            opacity: 0.4;
+        }
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: var(--accent);
+            opacity: 1;
+            transform: scale(1.3);
+        }
+        .sidebar a .tooltip {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--surface-solid);
+            color: var(--text);
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-size: 10px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+        .sidebar a:hover .tooltip {
+            opacity: 1;
+        }
+
+        /* ---- ۸. دکمه‌های شناور پایین ---- */
+        .floating-actions {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 999;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 12px 20px;
+            border-radius: 60px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-lg);
+        }
+        .floating-actions a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 20px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--surface-solid);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border: none;
+            cursor: pointer;
+        }
+        .floating-actions a:hover {
+            color: var(--primary);
+            transform: scale(1.1);
+            background: var(--bg);
+        }
+
+        /* ---- ۹. دکمه دارک‌مود ---- */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            background: var(--surface-solid);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 22px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            color: var(--text);
+        }
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        /* ---- ۴. کارت‌های آماری (داشبورد زنده) ---- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin: 40px auto;
+        }
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 24px 16px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .stat-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+        }
+        .stat-card .number {
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+        .stat-card .label {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ---- ۵. دیاگرام معماری گرافیکی ---- */
+        .arch-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 30px 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(8px);
+            border-radius: var(--radius);
+            border: 1px solid var(--glass-border);
+            margin: 16px 0;
+        }
+        .arch-node {
+            background: var(--primary);
+            color: white;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            min-width: 120px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(15, 76, 92, 0.2);
+            transition: var(--transition);
+        }
+        .arch-node:hover {
+            transform: scale(1.04);
+        }
+        .arch-node.accent {
+            background: var(--accent);
+        }
+        .arch-arrow {
+            font-size: 28px;
+            color: var(--text-muted);
+            line-height: 1;
+        }
+        .arch-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: -4px;
+        }
+
+        /* ---- ۶. تایم‌لاین پروژه ---- */
+        .timeline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 20px 0;
+            justify-content: space-between;
+        }
+        .timeline-item {
+            flex: 1;
+            min-width: 140px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(8px);
+            border-radius: var(--radius);
+            padding: 16px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            transition: var(--transition);
+        }
+        .timeline-item:hover {
+            transform: translateY(-4px);
+        }
+        .timeline-item .week {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .timeline-item .bar {
+            height: 8px;
+            background: var(--primary);
+            border-radius: 8px;
+            margin: 8px 0;
+            width: 100%;
+            transition: width 1s ease;
+        }
+        .timeline-item .desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ---- ۱۲. صفحه پایانی قدرتمند ---- */
+        .final-cta {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            border-radius: var(--radius);
+            color: white;
+            margin: 40px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .final-cta h2 {
+            font-size: 36px;
+            font-weight: 700;
+            position: relative;
+        }
+        .final-cta p {
+            opacity: 0.8;
+            margin: 12px 0 24px;
+            font-size: 18px;
+            position: relative;
+        }
+        .final-cta .btn-start {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 16px 56px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 18px;
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 8px 30px rgba(212, 140, 44, 0.4);
+            position: relative;
+        }
+        .final-cta .btn-start:hover {
+            transform: scale(1.04);
+            background: var(--accent-light);
+        }
+
+        /* ---- ۱۱. نمودارهای واقعی ---- */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .chart-box {
+            background: var(--surface-solid);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .chart-box canvas {
+            max-height: 200px;
+            width: 100% !important;
+        }
+
+        /* ============================================================
+               لایه سوم: استایل بخش‌های اصلی (با بهینه‌سازی Glassmorphism)
+               ============================================================ */
+
+        /* هیرو (دست نخورده اما با کمی فاصله‌گذاری بهتر) */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, var(--primary-light) 100%);
+            color: white;
+            padding: 100px 0 70px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 2px solid var(--accent);
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 50%, rgba(212, 140, 44, 0.15) 0%, transparent 60%);
+            animation: pulse 10s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+        .hero h1 {
+            font-size: 44px;
+            font-weight: 700;
+            position: relative;
+            letter-spacing: -1px;
+        }
+        .hero .subtitle {
+            font-size: 19px;
+            opacity: 0.85;
+            position: relative;
+            margin-top: 6px;
+        }
+        .hero .badge {
+            display: inline-block;
+            background: var(--accent);
+            padding: 8px 28px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 20px;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(212, 140, 44, 0.3);
+        }
+
+        /* TOC (با شیشه‌ای شدن) */
+        .toc {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin: -40px auto 40px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            z-index: 10;
+        }
+        .toc h2 {
+            font-size: 18px;
+            color: var(--primary);
+            margin-bottom: 16px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+            display: inline-block;
+        }
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 6px;
+        }
+        .toc a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+        .toc a:hover {
+            background: var(--bg);
+            color: var(--primary);
+        }
+        .toc a .num {
+            display: inline-flex;
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        /* بخش‌ها (با شیشه‌ای و انیمیشن) */
+        .section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .section h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .section h2 .icon {
+            width: 44px;
+            height: 44px;
+            background: var(--primary);
+            color: white;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+        .section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 24px 0 12px;
+        }
+        .section p {
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+        }
+        .section ul,
+        .section ol {
+            margin: 8px 0 16px 24px;
+            color: var(--text-secondary);
+        }
+        .section li {
+            margin-bottom: 6px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
+            margin: 16px 0;
+        }
+        .card {
+            background: var(--surface-solid);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+        .card .card-title {
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 16px 0;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface-solid);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 12px 16px;
+            text-align: right;
+            font-weight: 600;
+        }
+        td {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+        tr:nth-child(even) {
+            background: var(--bg);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-green {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+        .badge-red {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+        .badge-blue {
+            background: #E3F2FD;
+            color: #1565C0;
+        }
+        .badge-orange {
+            background: #FFF3E0;
+            color: #E65100;
+        }
+        .badge-purple {
+            background: #F3E5F5;
+            color: #6A1B9A;
+        }
+        .badge-gold {
+            background: #FFF8E1;
+            color: #F57F17;
+        }
+        .feature-tag {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-right: 6px;
+        }
+        .highlight {
+            background: linear-gradient(135deg, rgba(15, 76, 92, 0.06), rgba(212, 140, 44, 0.06));
+            border-right: 4px solid var(--primary);
+            padding: 18px 24px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            margin: 16px 0;
+        }
+        .flow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 16px;
+            background: var(--glass-bg);
+            border-radius: var(--radius-sm);
+        }
+        .flow-step {
+            background: var(--primary);
+            color: white;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .flow-arrow {
+            color: var(--primary);
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .schema-card {
+            background: #0A2E3A;
+            color: #A8D0E0;
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin: 12px 0;
+            direction: ltr;
+            text-align: left;
+        }
+        .schema-card .keyword {
+            color: #FF6B6B;
+        }
+        .schema-card .type {
+            color: #FFD93D;
+        }
+        .schema-card .comment {
+            color: #6B9E8A;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--text-muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+
+        /* ===== ریسپانسیو ===== */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 30px;
+            }
+            .section {
+                padding: 24px;
+            }
+            .sidebar {
+                right: 8px;
+                padding: 8px 4px;
+            }
+            .sidebar a {
+                width: 8px;
+                height: 8px;
+            }
+            .floating-actions {
+                left: 10px;
+                bottom: 16px;
+                padding: 8px 14px;
+                gap: 6px;
+            }
+            .floating-actions a {
+                width: 34px;
+                height: 34px;
+                font-size: 16px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .final-cta h2 {
+                font-size: 26px;
+            }
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            .theme-toggle {
+                top: 10px;
+                left: 10px;
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+        }
+
+        @media print {
+            #loading,
+            .sidebar,
+            .floating-actions,
+            .theme-toggle,
+            #progress-bar {
+                display: none !important;
+            }
+            .section {
+                opacity: 1 !important;
+                transform: none !important;
+                background: white !important;
+                border: 1px solid #ccc !important;
+            }
+            .hero {
+                background: #0F4C5C !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== صفحه لودینگ ===== -->
+    <div id="loading">
+        <div class="logo">🚀 بیزنس کوچینگ</div>
+        <div class="sub">Preparing Interactive Proposal ...</div>
+        <div class="bar-track"><div class="bar-fill" id="loadFill"></div></div>
+        <div class="percent" id="loadPercent">۰٪</div>
+    </div>
+
+    <!-- ===== نوار پیشرفت مطالعه ===== -->
+    <div id="progress-bar"></div>
+
+    <!-- ===== منوی کناری شناور ===== -->
+    <nav class="sidebar" id="sidebar">
+        <a href="#s1"><span class="tooltip">خلاصه</span></a>
+        <a href="#s2"><span class="tooltip">برند</span></a>
+        <a href="#s3"><span class="tooltip">معماری</span></a>
+        <a href="#s4"><span class="tooltip">دیتابیس</span></a>
+        <a href="#s5"><span class="tooltip">احراز</span></a>
+        <a href="#s6"><span class="tooltip">ورودی</span></a>
+        <a href="#s7"><span class="tooltip">تحلیل</span></a>
+        <a href="#s8"><span class="tooltip">پیشنهادات</span></a>
+        <a href="#s9"><span class="tooltip">اتوماسیون</span></a>
+        <a href="#s10"><span class="tooltip">داشبورد</span></a>
+        <a href="#s11"><span class="tooltip">اداری</span></a>
+        <a href="#s12"><span class="tooltip">چت‌بات</span></a>
+        <a href="#s13"><span class="tooltip">اعلان‌ها</span></a>
+        <a href="#s14"><span class="tooltip">مدیریت</span></a>
+        <a href="#s15"><span class="tooltip">امنیت</span></a>
+        <a href="#s16"><span class="tooltip">مسیرها</span></a>
+        <a href="#s17"><span class="tooltip">UI</span></a>
+        <a href="#s18"><span class="tooltip">نقشه راه</span></a>
+        <a href="#s19"><span class="tooltip">ریسک‌ها</span></a>
+        <a href="#s20"><span class="tooltip">جمع‌بندی</span></a>
+    </nav>
+
+    <!-- ===== دکمه دارک‌مود ===== -->
+    <button class="theme-toggle" id="themeToggle" aria-label="تغییر تم">🌙</button>
+
+    <!-- ===== دکمه‌های شناور ===== -->
+    <div class="floating-actions">
+        <!-- واتساپ -->
+        <a href="https://wa.me/989196509802" target="_blank" title="واتساپ">💬</a>
+        <!-- تماس -->
+        <a href="tel:+989196509502" title="تماس">📞</a>
+        <!-- اشتراک‌گذاری لینک -->
+        <a href="#" onclick="shareLink(); return false;" title="اشتراک‌گذاری لینک">✉️</a>
+        <!-- دانلود PDF -->
+        <a href="#" onclick="window.print(); return false;" title="دانلود PDF">📄</a>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- محتوای اصلی (دست نخورده)                                     -->
+    <!-- ============================================================ -->
+
+    <!-- HEADER -->
+    <div class="hero">
+        <div class="container">
+            <h1>پروپوزال پلتفرم بیزنس کوچینگ صادرات</h1>
+            <div class="subtitle">نسخه ۲.۰ — سامانه هوشمند تحلیل صوت، تولید تسک و پیشنهادات اجرایی</div>
+            <div class="badge">نسخه ۲.۰ | تاریخ: تیر ۱۴۰۵</div>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- ===== کارت‌های آماری (داشبورد زنده) ===== -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="number" data-count="42">۰</div><div class="label">جدول دیتابیس</div></div>
+            <div class="stat-card"><div class="number" data-count="18">۰</div><div class="label">ماژول‌های اصلی</div></div>
+            <div class="stat-card"><div class="number" data-count="4">۰</div><div class="label">موتورهای AI</div></div>
+            <div class="stat-card"><div class="number" data-count="100">۰</div><div class="label">راهکار سفارشی</div></div>
+        </div>
+
+        <!-- TOC -->
+        <div class="toc">
+            <h2>فهرست مطالب</h2>
+            <div class="toc-grid">
+                <a href="#s1"><span class="num">۱</span> خلاصه اجرایی</a>
+                <a href="#s2"><span class="num">۲</span> شناخت برند و کاربران</a>
+                <a href="#s3"><span class="num">۳</span> معماری فنی (PHP + n8n + Cloud Code + OpenAI)</a>
+                <a href="#s4"><span class="num">۴</span> طراحی دیتابیس (۴۲ جدول)</a>
+                <a href="#s5"><span class="num">۵</span> سیستم احراز هویت (ورود با شماره همراه)</a>
+                <a href="#s6"><span class="num">۶</span> ماژول ورودی داده</a>
+                <a href="#s7"><span class="num">۷</span> موتور تحلیل و AI</a>
+                <a href="#s8"><span class="num">۸</span> سیستم پیشنهادات اجرایی</a>
+                <a href="#s9"><span class="num">۹</span> اتوماسیون با n8n و Cloud Code</a>
+                <a href="#s10"><span class="num">۱۰</span> داشبورد و گزارش‌گیری</a>
+                <a href="#s11"><span class="num">۱۱</span> ماژول اتوماسیون اداری</a>
+                <a href="#s12"><span class="num">۱۲</span> چت‌بات کوچینگ</a>
+                <a href="#s13"><span class="num">۱۳</span> سیستم اعلان‌ها</a>
+                <a href="#s14"><span class="num">۱۴</span> پنل مدیریت</a>
+                <a href="#s15"><span class="num">۱۵</span> امنیت و محافظت</a>
+                <a href="#s16"><span class="num">۱۶</span> مسیرها (Endpoints)</a>
+                <a href="#s17"><span class="num">۱۷</span> رابط کاربری</a>
+                <a href="#s18"><span class="num">۱۸</span> نقشه راه توسعه</a>
+                <a href="#s19"><span class="num">۱۹</span> ریسک‌ها و راهکارها</a>
+                <a href="#s20"><span class="num">۲۰</span> جمع‌بندی و پیشنهاد همکاری</a>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SECTION 1: EXECUTIVE SUMMARY -->
+        <!-- ============================================================ -->
+        <div class="section" id="s1">
+            <h2><span class="icon">۱</span> خلاصه اجرایی</h2>
+            <p><strong>پلتفرم بیزنس کوچینگ صادرات</strong> یک سامانه تحت وب است که با ترکیب <strong>PHP، JavaScript، n8n، Cloud Code (سرورلس) و OpenAI API</strong>، فرآیند دریافت داده‌های خام کسب‌وکارهای صادراتی، تحلیل آن‌ها بر اساس شاخص‌های کلیدی (KPI) و تولید پیشنهادهای اجرایی عملیاتی را خودکار می‌کند.</p>
+            <p><strong>ویژگی شاخص نسخه ۲.۰:</strong> این پلتفرم فراتر از یک چت‌بات ساده عمل می‌کند و یک <strong>دستیار هوشمند شنیداری-تحلیلی</strong> محسوب می‌شود. سیستم قادر است <strong>فایل‌های صوتی جلسات (ویس‌ها)</strong> را دریافت، با استفاده از <strong>Whisper API</strong> به متن تبدیل، سپس با <strong>GPT-4</strong> تحلیل عمیق انجام دهد و <strong>به‌صورت خودکار تسک‌های عملیاتی</strong> از دل آن جلسات استخراج کند و به افراد مرتبط تخصیص دهد.</p>
+
+            <div class="highlight">
+                <strong>نوآوری کلیدی:</strong> این سیستم <strong>نه فقط یک چت‌بات</strong>، بلکه یک <strong>دستیار جلسات هوشمند (AI Meeting Assistant)</strong> است که با گوش دادن به صحبت‌ها، تصمیمات را شناسایی، وظایف را تفکیک و به صورت خودکار در سیستم مدیریت وظایف ثبت می‌کند. این قابلیت، فرآیند پیگیری مصوبات جلسات را به‌کلی متحول می‌سازد.
+            </div>
+
+            <h3>اهداف کلیدی پروژه</h3>
+            <div class="card-grid">
+                <div class="card"><div class="card-title">📊 تحلیل هوشمند داده</div><p>دریافت داده از منابع مختلف (فایل، API، فرم) و تحلیل خودکار با استفاده از OpenAI</p></div>
+                <div class="card"><div class="card-title">🎯 تولید پیشنهاد اجرایی</div><p>تبدیل تحلیل‌ها به اقدامات عملی و اولویت‌بندی شده برای تیم‌های فروش، بازاریابی و مدیریت صادرات</p></div>
+                <div class="card"><div class="card-title">🎙️ تحلیل صوت جلسات <span class="feature-tag">NEW</span></div><p>تبدیل ویس به متن با Whisper، تحلیل عمیق با GPT-4 و استخراج خودکار تسک‌ها</p></div>
+                <div class="card"><div class="card-title">✅ تولید خودکار تسک <span class="feature-tag">NEW</span></div><p>تشخیص تصمیمات و وظایف از دل جلسات و ثبت خودکار در سیستم مدیریت وظایف</p></div>
+                <div class="card"><div class="card-title">📋 مدیریت اداری</div><p>ثبت جلسات، صورت‌جلسات، پیگیری وظایف و یکپارچه‌سازی با فرآیندهای کوچینگ</p></div>
+                <div class="card"><div class="card-title">🤖 چت‌بات کوچینگ</div><p>دستیار هوشمند مبتنی بر OpenAI برای پاسخ به سوالات مدیریتی و ارائه مشاوره لحظه‌ای</p></div>
+                <div class="card"><div class="card-title">📈 داشبوردهای پویا</div><p>نمایش گرافیکی KPIها و روندها با استفاده از Chart.js</p></div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: BRAND & USERS -->
+        <div class="section" id="s2">
+            <h2><span class="icon">۲</span> شناخت برند و کاربران</h2>
+
+            <h3>برند و حوزه فعالیت</h3>
+            <div class="table-wrapper">
+                <table>
+                    <tr><th width="180">آیتم</th><th>توضیحات</th></tr>
+                    <tr><td><strong>نام برند</strong></td><td>بیزنس کوچینگ صادرات (Export Business Coach)</td></tr>
+                    <tr><td><strong>حوزه فعالیت</strong></td><td>ارائه پلتفرم تحلیل و مشاوره مدیریتی مبتنی بر داده برای کسب‌وکارهای صادراتی</td></tr>
+                    <tr><td><strong>کاربران هدف</strong></td><td>مدیران کسب‌وکارهای صادراتی، مشاوران بیزینس، تیم‌های فروش و بازاریابی بین‌الملل</td></tr>
+                    <tr><td><strong>ماژول‌های اصلی</strong></td><td>فروش، بازاریابی، منابع انسانی، رهبری، تحقیقات بازار، تحلیل رقبا، <strong>تحلیل صوت جلسات</strong></td></tr>
+                    <tr><td><strong>زیرساخت</strong></td><td>هاست لینوکس + PHP 8.x + MySQL + n8n + Cloud Code + OpenAI API (Whisper + GPT-4)</td></tr>
+                    <tr><td><strong>رنگ‌های برند</strong></td><td>آبی نفتی (#0F4C5C) | طلایی (#D48C2C)</td></tr>
+                </table>
+            </div>
+
+            <h3>شخصیت‌های کاربری (Personas)</h3>
+            <div class="card-grid">
+                <div class="card"><div class="card-title">👤 مدیرعامل صادراتی</div><p>نیاز به دید کلان از بازارهای هدف، داشبورد یکپارچه، پیشنهادهای راهبردی و هشدارهای سریع</p></div>
+                <div class="card"><div class="card-title">👩‍💼 مشاور بیزینس صادرات</div><p>نیاز به ابزار تحلیل سریع برای ارائه گزارش به کارفرما، امکان تعریف KPI سفارشی برای هر بازار</p></div>
+                <div class="card"><div class="card-title">🧑‍💻 مدیر فروش بین‌الملل</div><p>نیاز به تحلیل تیم فروش در کشورهای مختلف، پیشنهادات عملیاتی برای افزایش نرخ تبدیل</p></div>
+                <div class="card"><div class="card-title">🎙️ منشی/دستیار جلسات <span class="feature-tag">NEW</span></div><p>نیاز به ثبت دقیق صورت‌جلسات، استخراج تسک‌ها و پیگیری مصوبات</p></div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: ARCHITECTURE -->
+        <div class="section" id="s3">
+            <h2><span class="icon">۳</span> معماری فنی (PHP + n8n + Cloud Code + OpenAI)</h2>
+
+            <div class="highlight">
+                <strong>رویکرد ترکیبی هوشمند:</strong> هسته اصلی با PHP خام (بدون فریم‌ورک) پیاده‌سازی می‌شود تا سادگی، سرعت و سازگاری با هاست‌های اشتراکی حفظ شود. <strong>n8n</strong> به‌عنوان موتور اتوماسیون و اتصال به سرویس‌های خارجی عمل می‌کند. <strong>Cloud Code (توابع سرورلس)</strong> برای پردازش‌های سنگین، زمان‌بر و ایجنتیک (Agentic) مانند تحلیل صوت و تعامل با مدل‌های OpenAI استفاده می‌شود. <strong>OpenAI API</strong> با استفاده از <strong>Whisper</strong> برای تبدیل صوت به متن و <strong>GPT-4</strong> برای تحلیل و تولید تسک به کار می‌رود.
+            </div>
+
+            <!-- دیاگرام گرافیکی (جدید) -->
+            <div class="arch-diagram">
+                <div class="arch-node">👤 کاربر</div>
+                <div class="arch-arrow">↓</div>
+                <div class="arch-node">⚙️ PHP (هسته)</div>
+                <div class="arch-arrow">↓</div>
+                <div class="arch-node accent">☁️ Cloud Code</div>
+                <div class="arch-arrow">↓</div>
+                <div class="arch-node accent">🧠 OpenAI (GPT-4 + Whisper)</div>
+                <div class="arch-arrow">↓</div>
+                <div class="arch-node">🗄️ MySQL + n8n</div>
+                <div class="arch-label">معماری لایه‌ای با پردازش موازی</div>
+            </div>
+
+            <h3>تکنولوژی‌ها و نقش هرکدام</h3>
+            <div class="table-wrapper">
+                <table>
+                    <tr><th>لایه</th><th>تکنولوژی</th><th>نقش در پروژه</th></tr>
+                    <tr><td>فرانت‌اند</td><td>HTML5 + CSS3 + Vanilla JS (با Chart.js و Axios)</td><td>رابط کاربری RTL، واکنش‌گرا، دارک‌مود</td></tr>
+                    <tr><td>بک‌اند اصلی</td><td>PHP 8.x (خام، بدون فریم‌ورک)</td><td>مدیریت درخواست‌ها، اعتبارسنجی، ارتباط با دیتابیس، لاگین</td></tr>
+                    <tr><td>دیتابیس</td><td>MySQL 8+ (PDO)</td><td>ذخیره داده‌های ساختاریافته (کاربران، KPIها، گزارش‌ها، تسک‌ها)</td></tr>
+                    <tr><td>اتوماسیون و یکپارچه‌سازی</td><td>n8n (خودمیزبان یا ابری)</td><td>اتصال به APIهای خارجی، زمان‌بندی تسک‌ها، ارسال اعلان</td></tr>
+                    <tr><td>پردازش ایجنتیک و سنگین</td><td>Cloud Code (AWS Lambda / Azure Functions)</td><td>تحلیل صوت، پردازش داده‌های حجیم، تعامل با OpenAI در مقیاس</td></tr>
+                    <tr><td>تبدیل صوت به متن</td><td>OpenAI Whisper API</td><td>تبدیل فایل‌های صوتی جلسات به متن قابل تحلیل</td></tr>
+                    <tr><td>پردازش هوشمند</td><td>OpenAI API (GPT-4 / GPT-3.5-turbo)</td><td>تحلیل متن جلسات، تولید پیشنهادات، چت‌بات، خلاصه‌سازی، استخراج تسک</td></tr>
+                    <tr><td>صف و تسک‌های سنگین</td><td>Redis + PHP-Resque (یا Cron Job + DB Queue)</td><td>مدیریت صف و اجرای تسک‌های زمان‌بر</td></tr>
+                </table>
+            </div>
+
+            <h3>ساختار دایرکتوری پروژه</h3>
+            <div class="schema-card">
+                <span class="comment">// ساختار پروژه</span>
+                export-business-coach/
+                ├── index.php
+                ├── .htaccess
+                ├── database.sql
+                ├── app/
+                │   ├── config/config.php
+                │   ├── core/
+                │   │   ├── Database.php
+                │   │   ├── Router.php
+                │   │   ├── Session.php
+                │   │   └── Auth.php
+                │   ├── controllers/
+                │   │   ├── AuthController.php
+                │   │   ├── DashboardController.php
+                │   │   ├── DataIngestionController.php
+                │   │   ├── AnalysisController.php
+                │   │   ├── SuggestionController.php
+                │   │   ├── ReportController.php
+                │   │   ├── MeetingController.php
+                │   │   ├── TaskController.php          <span class="comment"># مدیریت تسک‌های خودکار</span>
+                │   │   ├── VoiceAnalysisController.php <span class="comment"># NEW: تحلیل صوت</span>
+                │   │   ├── ChatbotController.php
+                │   │   ├── NotificationController.php
+                │   │   └── AdminController.php
+                │   ├── models/
+                │   ├── helpers/
+                │   └── views/
+                │       ├── layouts/
+                │       ├── auth/
+                │       ├── dashboard/
+                │       ├── data-ingestion/
+                │       ├── reports/
+                │       ├── suggestions/
+                │       ├── meetings/
+                │       ├── voice-analysis/              <span class="comment"># NEW: صفحه آپلود و تحلیل صوت</span>
+                │       ├── tasks/                      <span class="comment"># NEW: صفحه مدیریت تسک‌ها</span>
+                │       ├── chatbot/
+                │       └── admin/
+                ├── public/
+                │   ├── css/
+                │   ├── js/
+                │   ├── fonts/
+                │   └── uploads/
+                │       ├── audio/                      <span class="comment"># NEW: ذخیره فایل‌های صوتی</span>
+                │       └── ...
+                ├── cloud-functions/
+                │   ├── analysis-handler.js
+                │   ├── suggestion-generator.js
+                │   ├── voice-to-text.js                <span class="comment"># NEW: تبدیل صوت با Whisper</span>
+                │   └── voice-analyzer.js               <span class="comment"># NEW: تحلیل متن جلسات با GPT-4</span>
+                ├── n8n/
+                │   ├── workflows/
+                │   └── webhooks/
+                └── storage/
+                    ├── backups/
+                    └── logs/
+            </div>
+
+            <h3>نحوه تعامل PHP با n8n، Cloud Code و OpenAI</h3>
+            <ul>
+                <li><strong>PHP ← n8n:</strong> PHP از طریق Webhook یا REST API، درخواست اجرای یک تسک را به n8n می‌فرستد.</li>
+                <li><strong>PHP ← Cloud Code:</strong> PHP برای پردازش‌های سنگین (تحلیل صوت، تحلیل داده‌های حجیم) یک درخواست به توابع سرورلس ارسال می‌کند.</li>
+                <li><strong>PHP ← OpenAI:</strong> PHP مستقیماً با OpenAI API ارتباط برقرار می‌کند (برای چت‌بات و تحلیل‌های سبک).</li>
+                <li><strong>Cloud Code ← OpenAI (Whisper + GPT-4):</strong> Cloud Code با Whisper برای تبدیل صوت و با GPT-4 برای تحلیل عمیق متن تعامل دارد.</li>
+            </ul>
+        </div>
+
+        <!-- SECTION 4: DATABASE (Extended) -->
+        <div class="section" id="s4">
+            <h2><span class="icon">۴</span> طراحی دیتابیس — ۴۲ جدول</h2>
+            <p>دیتابیس با رویکرد <strong>نرمال‌سازی ۳NF</strong> طراحی شده و ۶ جدول جدید برای پشتیبانی از <strong>تحلیل صوت و تولید خودکار تسک</strong> اضافه شده است.</p>
+
+            <h3>جداول جدید برای تحلیل صوت و تسک‌ها</h3>
+            <div class="schema-card">
+                <span class="comment">-- فایل‌های صوتی آپلود شده</span>
+                <span class="keyword">CREATE TABLE</span> audio_files (
+                id <span class="type">INT AUTO_INCREMENT PRIMARY KEY</span>,
+                organization_id <span class="type">INT NOT NULL</span>,
+                meeting_id <span class="type">INT</span>, <span class="comment">-- ارجاع به جلسه مرتبط</span>
+                file_name <span class="type">VARCHAR(255) NOT NULL</span>,
+                file_path <span class="type">VARCHAR(255) NOT NULL</span>,
+                file_size <span class="type">INT</span>, <span class="comment">-- اندازه به بایت</span>
+                duration <span class="type">INT</span>, <span class="comment">-- مدت زمان (ثانیه)</span>
+                status <span class="type">ENUM('pending','processing','done','failed') DEFAULT 'pending'</span>,
+                uploaded_by <span class="type">INT</span>,
+                created_at <span class="type">DATETIME DEFAULT CURRENT_TIMESTAMP</span>
+                );
+
+                <span class="comment">-- متن استخراج شده از صوت (Whisper)</span>
+                <span class="keyword">CREATE TABLE</span> audio_transcripts (
+                id <span class="type">INT AUTO_INCREMENT PRIMARY KEY</span>,
+                audio_id <span class="type">INT NOT NULL</span>,
+                full_text <span class="type">LONGTEXT</span>, <span class="comment">-- متن کامل جلسه</span>
+                language <span class="type">VARCHAR(10)</span>, <span class="comment">-- زبان تشخیص داده شده</span>
+                confidence <span class="type">DECIMAL(3,2)</span>, <span class="comment">-- دقت تشخیص</span>
+                segments <span class="type">JSON</span>, <span class="comment">-- بخش‌بندی با زمان‌بندی</span>
+                created_at <span class="type">DATETIME DEFAULT CURRENT_TIMESTAMP</span>
+                );
+
+                <span class="comment">-- تحلیل عمیق جلسه (توسط GPT-4)</span>
+                <span class="keyword">CREATE TABLE</span> audio_analysis (
+                id <span class="type">INT AUTO_INCREMENT PRIMARY KEY</span>,
+                transcript_id <span class="type">INT NOT NULL</span>,
+                summary <span class="type">TEXT</span>, <span class="comment">-- خلاصه جلسه</span>
+                key_points <span class="type">JSON</span>, <span class="comment">-- نقاط کلیدی</span>
+                decisions <span class="type">JSON</span>, <span class="comment">-- تصمیمات گرفته شده</span>
+                action_items <span class="type">JSON</span>, <span class="comment">-- آیتم‌های عملیاتی خام</span>
+                sentiment_score <span class="type">DECIMAL(3,2)</span>, <span class="comment">-- امتیاز احساسات</span>
+                topics <span class="type">JSON</span>, <span class="comment">-- موضوعات مطرح شده</span>
+                full_analysis <span class="type">LONGTEXT</span>, <span class="comment">-- تحلیل کامل</span>
+                created_at <span class="type">DATETIME DEFAULT CURRENT_TIMESTAMP</span>
+                );
+
+                <span class="comment">-- تسک‌های استخراج شده از جلسه (به‌صورت خودکار)</span>
+                <span class="keyword">CREATE TABLE</span> auto_tasks (
+                id <span class="type">INT AUTO_INCREMENT PRIMARY KEY</span>,
+                analysis_id <span class="type">INT NOT NULL</span>, <span class="comment">-- ارجاع به تحلیل صوت</span>
+                title <span class="type">VARCHAR(200) NOT NULL</span>,
+                description <span class="type">TEXT</span>,
+                assigned_to <span class="type">INT</span>, <span class="comment">-- کاربر مسئول (تشخیص داده شده)</span>
+                due_date <span class="type">DATE</span>, <span class="comment">-- مهلت (تشخیص داده شده)</span>
+                priority <span class="type">ENUM('low','medium','high','critical') DEFAULT 'medium'</span>,
+                status <span class="type">ENUM('pending','accepted','in_progress','done','cancelled') DEFAULT 'pending'</span>,
+                source_sentence <span class="type">TEXT</span>, <span class="comment">-- جمله‌ای که تسک از آن استخراج شده</span>
+                confidence <span class="type">DECIMAL(3,2)</span>, <span class="comment">-- دقت تشخیص</span>
+                created_by <span class="type">INT</span>, <span class="comment">-- کاربر (سیستم = 0)</span>
+                created_at <span class="type">DATETIME DEFAULT CURRENT_TIMESTAMP</span>,
+                updated_at <span class="type">DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP</span>
+                );
+
+                <span class="comment">-- تاریخچه وضعیت تسک‌های خودکار</span>
+                <span class="keyword">CREATE TABLE</span> auto_task_logs (
+                id <span class="type">INT AUTO_INCREMENT PRIMARY KEY</span>,
+                task_id <span class="type">INT NOT NULL</span>,
+                user_id <span class="type">INT</span>,
+                old_status <span class="type">VARCHAR(30)</span>,
+                new_status <span class="type">VARCHAR(30)</span>,
+                note <span class="type">TEXT</span>,
+                created_at <span class="type">DATETIME DEFAULT CURRENT_TIMESTAMP</span>
+                );
+            </div>
+            <p><em>سایر جدول‌ها (کاربران، KPIها، پیشنهادات، جلسات، وظایف و ...) مشابه نسخه قبل هستند.</em></p>
+        </div>
+
+        <!-- SECTION 5: AUTH -->
+        <div class="section" id="s5">
+            <h2><span class="icon">۵</span> سیستم احراز هویت (ورود با شماره همراه)</h2>
+            <div class="highlight">
+                <strong>ورود با شماره همراه + کد OTP:</strong> کاربر با وارد کردن شماره موبایل، کد ۶ رقمی دریافت می‌کند و با تأیید آن، وارد سیستم می‌شود. رمز عبور نیز برای ورود بعدی قابل تنظیم است.
+            </div>
+            <div class="flow">
+                <div class="flow-step">وارد کردن شماره همراه</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">ارسال کد OTP (۶ رقمی)</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">تأیید کد</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">تنظیم رمز عبور (اختیاری)</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">ورود به داشبورد</div>
+            </div>
+            <ul>
+                <li><strong>شماره همراه:</strong> اعتبارسنجی با regex `^09\d{9}$` (۱۱ رقم)</li>
+                <li><strong>OTP:</strong> ۶ رقمی، اعتبار ۳ دقیقه، حداکثر ۳ تلاش</li>
+                <li><strong>رمز عبور:</strong> حداقل ۸ کاراکتر، شامل حروف و اعداد (اختیاری)</li>
+                <li><strong>انقضای نشست (Session):</strong> <span class="badge badge-orange">۴ روز</span> (۹۶ ساعت)</li>
+                <li><strong>ذخیره رمز:</strong> `password_hash(PASSWORD_DEFAULT)` (bcrypt)</li>
+                <li><strong>Remember-Me:</strong> کوکی با توکن طولانی‌مدت (اختیاری)</li>
+            </ul>
+        </div>
+
+        <!-- SECTION 6: DATA INGESTION -->
+        <div class="section" id="s6">
+            <h2><span class="icon">۶</span> ماژول ورودی داده</h2>
+            <p>این ماژول وظیفه دریافت داده‌ها از منابع مختلف را بر عهده دارد.</p>
+            <h3>منابع ورودی</h3>
+            <div class="card-grid">
+                <div class="card"><div class="card-title">📁 آپلود فایل</div><p>CSV، Excel، JSON</p></div>
+                <div class="card"><div class="card-title">🌐 API خارجی</div><p>اتصال به سیستم‌های گمرکی، حمل‌ونقل، CRM از طریق n8n</p></div>
+                <div class="card"><div class="card-title">📝 فرم دستی</div><p>ورود داده توسط کاربر</p></div>
+                <div class="card"><div class="card-title">🎙️ آپلود صوت <span class="feature-tag">NEW</span></div><p>آپلود فایل‌های صوتی جلسات (MP3, WAV, M4A, OGG)</p></div>
+            </div>
+            <h3>فرآیند پردازش صوت</h3>
+            <div class="flow">
+                <div class="flow-step">آپلود فایل صوتی</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">ارسال به Cloud Code</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">تبدیل به متن (Whisper API)</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">تحلیل عمیق (GPT-4)</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">استخراج تسک‌ها</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">ذخیره در دیتابیس + اعلان</div>
+            </div>
+        </div>
+
+        <!-- SECTION 7: ANALYSIS ENGINE (Extended) -->
+        <div class="section" id="s7">
+            <h2><span class="icon">۷</span> موتور تحلیل و هوش مصنوعی</h2>
+            <div class="highlight">
+                <strong>هسته هوشمند سیستم:</strong> موتور تحلیل با استفاده از <strong>OpenAI API</strong> و <strong>Cloud Code</strong> برای پردازش‌های سنگین، داده‌های ورودی را بررسی کرده و بینش‌های کلیدی را استخراج می‌کند. در نسخه ۲.۰، <strong>تحلیل صوت جلسات</strong> به‌عنوان یک قابلیت مستقل و قدرتمند اضافه شده است.
+            </div>
+
+            <h3>ماژول تحلیل صوت جلسات <span class="feature-tag">جدید</span></h3>
+            <div class="card-grid">
+                <div class="card"><div class="card-title">🎙️ تبدیل صوت به متن</div><p>با استفاده از Whisper API، هر فایل صوتی با دقت بالا به متن تبدیل می‌شود. پشتیبانی از فرمت‌های MP3، WAV، M4A، OGG</p></div>
+                <div class="card"><div class="card-title">🧠 تحلیل عمیق جلسه</div><p>GPT-4 متن جلسه را تحلیل می‌کند و خلاصه، نقاط کلیدی، تصمیمات، موضوعات و احساسات را استخراج می‌کند</p></div>
+                <div class="card"><div class="card-title">✅ استخراج خودکار تسک</div><p>سیستم به‌صورت هوشمند جملات حاوی وظایف را شناسایی، مسئول و مهلت را تشخیص و تسک را ثبت می‌کند</p></div>
+                <div class="card"><div class="card-title">📊 تحلیل احساسات</div><p>امتیاز احساسات جلسه (مثبت/منفی/خنثی) و تشخیص تنش‌ها یا نقاط قوت</p></div>
+            </div>
+
+            <h3>نمونه پرامپت تحلیل صوت</h3>
+            <div class="schema-card">
+                <span class="comment">// System Prompt برای تحلیل جلسات</span>
+                <span class="keyword">System:</span> شما یک تحلیلگر حرفه‌ای جلسات هستید. متن یک جلسه کاری را دریافت می‌کنید و باید:
+                1. خلاصه‌ای دقیق و مختصر از جلسه بنویسید.
+                2. نقاط کلیدی و تصمیمات مهم را استخراج کنید.
+                3. **تسک‌های عملیاتی** را شناسایی کنید. برای هر تسک: عنوان، توضیح، شخص مسئول (اگر مشخص شده)، مهلت (اگر مشخص شده) و اولویت را مشخص کنید.
+                4. موضوعات اصلی جلسه را دسته‌بندی کنید.
+                5. امتیاز احساسات جلسه را از ۱ تا ۱۰ مشخص کنید.
+
+                خروجی را در قالب JSON زیر برگردانید:
+                {
+                "summary": "...",
+                "key_points": ["...", "..."],
+                "decisions": ["...", "..."],
+                "tasks": [
+                {"title": "...", "description": "...", "assigned_to": "...", "due_date": "...", "priority": "high|medium|low"}
+                ],
+                "topics": ["...", "..."],
+                "sentiment_score": 7
+                }
+            </div>
+
+            <h3>نمونه تسک استخراج شده از جلسه</h3>
+            <div class="highlight">
+                <strong>جمله اصلی جلسه:</strong> "آقای احمدی، لطفاً تا پایان هفته گزارش فروش ترکیه را آماده کنید و برای تیم بفرستید."<br><br>
+                <strong>تسک استخراج شده:</strong><br>
+                ✅ <strong>عنوان:</strong> تهیه گزارش فروش ترکیه<br>
+                ✅ <strong>مسئول:</strong> احمدی (تشخیص خودکار)<br>
+                ✅ <strong>مهلت:</strong> پایان هفته (تشخیص خودکار)<br>
+                ✅ <strong>اولویت:</strong> بالا
+            </div>
+        </div>
+
+        <!-- SECTION 8: SUGGESTION SYSTEM -->
+        <div class="section" id="s8">
+            <h2><span class="icon">۸</span> سیستم پیشنهادات اجرایی</h2>
+            <p>این ماژول، مهم‌ترین خروجی سیستم است. پس از تحلیل، پیشنهادات عملی و اولویت‌بندی شده تولید می‌شوند.</p>
+            <h3>جریان تولید پیشنهاد</h3>
+            <div class="flow">
+                <div class="flow-step">تحلیل داده‌ها (Cloud Code + AI)</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">شناسایی شکاف‌ها و فرصت‌ها</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">تولید ۳ تا ۵ پیشنهاد</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">اولویت‌بندی (Priority)</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">ذخیره در دیتابیس</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">نمایش در داشبورد + ارسال اعلان</div>
+            </div>
+        </div>
+
+        <!-- SECTION 9: AUTOMATION -->
+        <div class="section" id="s9">
+            <h2><span class="icon">۹</span> اتوماسیون با n8n و Cloud Code</h2>
+            <p><strong>n8n</strong> به‌عنوان موتور یکپارچه‌سازی و اتوماسیون، وظایف زیر را بر عهده دارد:</p>
+            <ul>
+                <li><strong>دریافت داده از APIهای خارجی:</strong> مانند سیستم‌های گمرکی، حمل‌ونقل، CRM</li>
+                <li><strong>زمان‌بندی تسک‌ها:</strong> اجرای خودکار تحلیل‌های هفتگی و ماهانه</li>
+                <li><strong>ارسال اعلان:</strong> از طریق ایمیل، پیامک و تلگرام</li>
+                <li><strong>همگام‌سازی داده بین سیستم‌ها</strong></li>
+            </ul>
+            <p><strong>Cloud Code (سرورلس)</strong> برای پردازش‌های ایجنتیک و سنگین استفاده می‌شود:</p>
+            <ul>
+                <li><strong>تحلیل صوت:</strong> تبدیل با Whisper و تحلیل با GPT-4</li>
+                <li><strong>استخراج تسک:</strong> تشخیص خودکار وظایف از متن جلسات</li>
+                <li><strong>پردازش موازی:</strong> اجرای همزمان چندین تسک تحلیل</li>
+            </ul>
+        </div>
+
+        <!-- SECTION 10: DASHBOARD & REPORTS -->
+        <div class="section" id="s10">
+            <h2><span class="icon">۱۰</span> داشبورد و گزارش‌گیری</h2>
+
+            <!-- نمودارهای واقعی -->
+            <div class="chart-grid">
+                <div class="chart-box"><canvas id="chartBar"></canvas></div>
+                <div class="chart-box"><canvas id="chartPie"></canvas></div>
+                <div class="chart-box"><canvas id="chartRadar"></canvas></div>
+            </div>
+
+            <h3>داشبورد مدیریتی</h3>
+            <ul>
+                <li>نمایش <strong>KPIهای کلیدی</strong> به صورت کارت‌های عددی</li>
+                <li><strong>نمودارهای خطی و میله‌ای</strong> با Chart.js</li>
+                <li>لیست <strong>پیشنهادات فعال</strong> با اولویت‌بندی</li>
+                <li><strong>تسک‌های استخراج شده از جلسات</strong> با وضعیت</li>
+                <li>هشدارهای لحظه‌ای</li>
+            </ul>
+            <h3>گزارش‌های قابل导出</h3>
+            <ul>
+                <li><strong>گزارش هفتگی/ماهانه:</strong> شامل تحلیل، پیشنهادات و وضعیت KPIها</li>
+                <li><strong>گزارش پیشنهادات:</strong> لیست تمام پیشنهادات با وضعیت اجرا</li>
+                <li><strong>گزارش عملکرد تیم:</strong> بر اساس وظایف انجام شده</li>
+                <li><strong>گزارش تحلیل جلسات:</strong> خلاصه جلسات، تسک‌های استخراج شده و وضعیت آن‌ها <span class="feature-tag">NEW</span></li>
+                <li>فرمت‌های خروجی: <strong>PDF، Excel، JSON، PowerPoint (PPTX)</strong></li>
+            </ul>
+        </div>
+
+        <!-- SECTION 11: ADMIN MODULE -->
+        <div class="section" id="s11">
+            <h2><span class="icon">۱۱</span> ماژول اتوماسیون اداری</h2>
+            <p>این ماژول وظایف مدیریتی روزمره را خودکار می‌کند:</p>
+            <div class="card-grid">
+                <div class="card"><div class="card-title">📅 مدیریت جلسات</div><p>ثبت جلسات، دعوت شرکت‌کنندگان، اتصال به تقویم</p></div>
+                <div class="card"><div class="card-title">🎙️ تحلیل خودکار جلسات <span class="feature-tag">NEW</span></div><p>آپلود صوت، تبدیل به متن، تحلیل و استخراج تسک</p></div>
+                <div class="card"><div class="card-title">✅ مدیریت تسک‌های خودکار <span class="feature-tag">NEW</span></div><p>مشاهده، ویرایش، تخصیص و پیگیری تسک‌های استخراج شده از جلسات</p></div>
+                <div class="card"><div class="card-title">🔔 یادآوری خودکار</div><p>ارسال یادآوری به افراد قبل از جلسات و مهلت وظایف</p></div>
+            </div>
+        </div>
+
+        <!-- SECTION 12: CHATBOT -->
+        <div class="section" id="s12">
+            <h2><span class="icon">۱۲</span> چت‌بات کوچینگ</h2>
+            <p>یک دستیار هوشمند مبتنی بر OpenAI که به سوالات کاربران در حوزه مدیریت و کسب‌وکار صادراتی پاسخ می‌دهد.</p>
+            <h3>قابلیت‌ها</h3>
+            <ul>
+                <li>پاسخ به سوالات عمومی مدیریتی (رهبری، بازاریابی، فروش صادراتی)</li>
+                <li>تحلیل داده‌های سازمان و ارائه بینش (با دسترسی به دیتابیس)</li>
+                <li>پیشنهاد منابع آموزشی و مطالعه در حوزه صادرات</li>
+                <li>خلاصه‌سازی گزارش‌های طولانی</li>
+                <li>تبدیل مکالمه به پیشنهاد اجرایی (با یک کلیک)</li>
+                <li>مشاوره در مورد قوانین گمرکی، حمل‌ونقل بین‌الملل و بازاریابی صادراتی</li>
+                <li><strong>دستیار جلسات:</strong> امکان پرسش از محتوای جلسات ضبط شده <span class="feature-tag">NEW</span></li>
+            </ul>
+        </div>
+
+        <!-- SECTION 13: NOTIFICATIONS -->
+        <div class="section" id="s13">
+            <h2><span class="icon">۱۳</span> سیستم اعلان‌ها</h2>
+            <div class="card-grid">
+                <div class="card"><div class="card-title">📧 ایمیل</div><p>اعلان‌های هفتگی، گزارش‌های خودکار</p></div>
+                <div class="card"><div class="card-title">📱 پیامک</div><p>هشدارهای فوری</p></div>
+                <div class="card"><div class="card-title">💬 تلگرام/بله</div><p>اعلان‌های روزانه و یادآوری</p></div>
+                <div class="card"><div class="card-title">🔔 درون برنامه</div><p>لیست اعلان‌ها در پنل کاربری</p></div>
+            </div>
+            <p>ارسال اعلان‌ها از طریق <strong>n8n</strong> انجام می‌شود.</p>
+        </div>
+
+        <!-- SECTION 14: ADMIN PANEL -->
+        <div class="section" id="s14">
+            <h2><span class="icon">۱۴</span> پنل مدیریت</h2>
+            <div class="card-grid">
+                <div class="card"><div class="card-title">مدیریت کاربران</div><p>ایجاد، ویرایش، تغییر نقش</p></div>
+                <div class="card"><div class="card-title">مدیریت سازمان‌ها</div><p>تعریف سازمان‌های جدید، تنظیمات اختصاصی</p></div>
+                <div class="card"><div class="card-title">مدیریت KPIها</div><p>تعریف شاخص‌های جدید، ویرایش فرمول‌ها</p></div>
+                <div class="card"><div class="card-title">مدیریت پیشنهادات</div><p>مشاهده همه پیشنهادات، ویرایش، حذف</p></div>
+                <div class="card"><div class="card-title">مدیریت تسک‌های خودکار <span class="feature-tag">NEW</span></div><p>مشاهده تمام تسک‌های استخراج شده، ویرایش، تخصیص مجدد</p></div>
+                <div class="card"><div class="card-title">مدیریت فایل‌های صوتی <span class="feature-tag">NEW</span></div><p>مشاهده لیست فایل‌های آپلود شده، وضعیت پردازش</p></div>
+                <div class="card"><div class="card-title">مدیریت OpenAI</div><p>تنظیم کلید API، مشاهده مصرف، تعیین سقف</p></div>
+                <div class="card"><div class="card-title">مدیریت n8n و Cloud Code</div><p>مشاهده وضعیت فلوی‌ها، لاگ‌ها</p></div>
+            </div>
+        </div>
+
+        <!-- SECTION 15: SECURITY -->
+        <div class="section" id="s15">
+            <h2><span class="icon">۱۵</span> امنیت و محافظت</h2>
+            <div class="table-wrapper">
+                <table>
+                    <tr><th>تهدید</th><th>راهکار</th></tr>
+                    <tr><td>SQL Injection</td><td>PDO Prepared Statements</td></tr>
+                    <tr><td>XSS</td><td>htmlspecialchars() در خروجی</td></tr>
+                    <tr><td>CSRF</td><td>توکن تصادفی در فرم‌ها</td></tr>
+                    <tr><td>Brute-Force</td><td>محدودیت ۵ تلاش + قفل موقت</td></tr>
+                    <tr><td>دسترسی غیرمجاز به API</td><td>توکن JWT + کلید API</td></tr>
+                    <tr><td>آپلود فایل مخرب</td><td>غیرفعال‌سازی PHP در پوشه uploads + بررسی نوع فایل</td></tr>
+                    <tr><td>فایل‌های صوتی حساس</td><td>رمزنگاری فایل‌ها + حذف خودکار پس از ۳۰ روز</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION 16: ROUTES -->
+        <div class="section" id="s16">
+            <h2><span class="icon">۱۶</span> مسیرها (API Endpoints)</h2>
+            <div class="table-wrapper">
+                <table>
+                    <tr><th>متد</th><th>مسیر</th><th>توضیح</th></tr>
+                    <tr><td><span class="badge-green">POST</span></td><td>/auth/send-otp</td><td>ارسال کد OTP</td></tr>
+                    <tr><td><span class="badge-blue">POST</span></td><td>/auth/verify-otp</td><td>تأیید OTP</td></tr>
+                    <tr><td><span class="badge-blue">POST</span></td><td>/voice/upload</td><td>آپلود فایل صوتی <span class="feature-tag">NEW</span></td></tr>
+                    <tr><td><span class="badge-blue">GET</span></td><td>/voice/status/{id}</td><td>وضعیت پردازش صوت <span class="feature-tag">NEW</span></td></tr>
+                    <tr><td><span class="badge-blue">GET</span></td><td>/voice/analysis/{id}</td><td>مشاهده تحلیل جلسه <span class="feature-tag">NEW</span></td></tr>
+                    <tr><td><span class="badge-blue">GET</span></td><td>/auto-tasks</td><td>لیست تسک‌های خودکار <span class="feature-tag">NEW</span></td></tr>
+                    <tr><td><span class="badge-blue">POST</span></td><td>/auto-tasks/{id}/status</td><td>تغییر وضعیت تسک <span class="feature-tag">NEW</span></td></tr>
+                    <tr><td><span class="badge-blue">GET</span></td><td>/reports</td><td>لیست گزارش‌ها</td></tr>
+                    <tr><td><span class="badge-blue">GET</span></td><td>/reports/{id}/export</td><td>خروجی PDF/Excel/JSON/PPTX</td></tr>
+                    <tr><td><span class="badge-blue">GET</span></td><td>/suggestions</td><td>لیست پیشنهادات</td></tr>
+                    <tr><td><span class="badge-blue">POST</span></td><td>/chatbot/message</td><td>ارسال پیام به چت‌بات</td></tr>
+                    <tr><td><span class="badge-blue">GET</span></td><td>/admin/*</td><td>پنل مدیریت</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION 17: UI/UX -->
+        <div class="section" id="s17">
+            <h2><span class="icon">۱۷</span> رابط کاربری</h2>
+            <ul>
+                <li><strong>قالب مدرن و مینیمال:</strong> با رنگ‌های سازمانی (آبی نفتی و طلایی)</li>
+                <li><strong>واکنش‌گرا (Responsive):</strong> سازگار با موبایل، تبلت و دسکتاپ</li>
+                <li><strong>دارک‌مود:</strong> قابلیت تغییر تم</li>
+                <li><strong>نمودارهای پویا:</strong> با Chart.js</li>
+                <li><strong>فرم‌های هوشمند:</strong> اعتبارسنجی لحظه‌ای</li>
+                <li><strong>صفحه اختصاصی تحلیل صوت:</strong> آپلود فایل، نمایش وضعیت پردازش، نمایش تحلیل و تسک‌های استخراج شده <span class="feature-tag">NEW</span></li>
+                <li><strong>پنل مدیریت تسک‌های خودکار:</strong> جدول تعاملی با فیلتر و جستجو <span class="feature-tag">NEW</span></li>
+            </ul>
+        </div>
+
+        <!-- SECTION 18: ROADMAP -->
+        <div class="section" id="s18">
+            <h2><span class="icon">۱۸</span> نقشه راه توسعه</h2>
+
+            <!-- تایم‌لاین (جایگزین جدول) -->
+            <div class="timeline">
+                <div class="timeline-item"><div class="week">هفته ۱-۲</div><div class="bar" style="width:60%"></div><div class="desc">احراز هویت + دیتابیس</div></div>
+                <div class="timeline-item"><div class="week">هفته ۳-۴</div><div class="bar" style="width:80%"></div><div class="desc">موتور تحلیل + پیشنهادات</div></div>
+                <div class="timeline-item"><div class="week">هفته ۵-۶</div><div class="bar" style="width:70%"></div><div class="desc">تحلیل صوت + n8n</div></div>
+                <div class="timeline-item"><div class="week">هفته ۷-۸</div><div class="bar" style="width:90%"></div><div class="desc">داشبورد + چت‌بات</div></div>
+            </div>
+
+            <h3>فاز ۱: MVP (۴ هفته)</h3>
+            <ul class="checklist">
+                <li>راه‌اندازی هسته PHP + MySQL</li>
+                <li>سیستم احراز هویت با شماره همراه + OTP</li>
+                <li>ماژول آپلود فایل داده (CSV/Excel)</li>
+                <li>محاسبه ۵ KPI پایه و نمایش در داشبورد ساده</li>
+                <li>اتصال به OpenAI برای تولید تحلیل اولیه</li>
+                <li>خروجی: لیست ۳ پیشنهاد اجرایی</li>
+                <li>انقضای نشست: ۴ روز</li>
+            </ul>
+            <h3>فاز ۲: اتوماسیون و هوشمندی (۶ هفته)</h3>
+            <ul class="checklist">
+                <li>راه‌اندازی n8n و تعریف فلوی‌های اولیه</li>
+                <li>پیاده‌سازی Cloud Code برای پردازش‌های سنگین</li>
+                <li>تکمیل موتور تحلیل (تشخیص روند، ناهنجاری، پیش‌بینی)</li>
+                <li>سیستم پیشنهادات (ذخیره، اولویت‌بندی، تخصیص)</li>
+                <li>ماژول جلسات و صورت‌جلسات (با خلاصه‌سازی AI)</li>
+                <li>سیستم اعلان (ایمیل + درون برنامه)</li>
+            </ul>
+            <h3>فاز ۳: تحلیل صوت و تولید تسک <span class="feature-tag">جدید</span> (۴ هفته)</h3>
+            <ul class="checklist">
+                <li>پیاده‌سازی آپلود فایل‌های صوتی</li>
+                <li>اتصال به Whisper API برای تبدیل صوت به متن</li>
+                <li>طراحی پرامپت‌های GPT-4 برای تحلیل جلسات</li>
+                <li>سیستم استخراج خودکار تسک از متن جلسات</li>
+                <li>صفحه نمایش تحلیل صوت و تسک‌های استخراج شده</li>
+                <li>پنل مدیریت تسک‌های خودکار</li>
+            </ul>
+            <h3>فاز ۴: تکمیل و آماده‌سازی SaaS (۳ هفته)</h3>
+            <ul class="checklist">
+                <li>مدیریت چندسازمانی (Multi-Tenancy)</li>
+                <li>چت‌بات کوچینگ هوشمند با دسترسی به تحلیل جلسات</li>
+                <li>گزارش‌گیری پیشرفته (PDF، Excel، JSON، PowerPoint)</li>
+                <li>داشبورد مدیریت کامل</li>
+                <li>بهینه‌سازی امنیت و عملکرد</li>
+                <li>آماده‌سازی برای استقرار روی سرور</li>
+            </ul>
+            <h3>فاز ۵: توسعه و نگهداری (مستمر)</h3>
+            <ul>
+                <li>اضافه کردن ماژول‌های جدید (تحقیقات بازار، تحلیل رقبا)</li>
+                <li>بهبود الگوریتم‌های استخراج تسک</li>
+                <li>توسعه اپلیکیشن موبایل (اختیاری)</li>
+                <li>پشتیبانی و بروزرسانی</li>
+            </ul>
+        </div>
+
+        <!-- SECTION 19: RISKS -->
+        <div class="section" id="s19">
+            <h2><span class="icon">۱۹</span> ریسک‌ها و راهکارها</h2>
+            <div class="table-wrapper">
+                <table>
+                    <tr><th>ریسک</th><th>احتمال</th><th>تأثیر</th><th>راهکار</th></tr>
+                    <tr><td>تغییر نیازمندی‌ها</td><td>زیاد</td><td>زیاد</td><td>توسعه چابک (Agile)، تحویل هر ۲ هفته</td></tr>
+                    <tr><td>هزینه بالای OpenAI (Whisper + GPT-4)</td><td>متوسط</td><td>بالا</td><td>استفاده از gpt-3.5-turbo برای تحلیل‌های سبک، کش کردن نتایج، بهینه‌سازی کد</td></tr>
+                    <tr><td>کیفیت پایین صوت یا نویز</td><td>متوسط</td><td>متوسط</td><td>استفاده از پیش‌پردازش صوت در Cloud Code + راهنمای کیفیت ضبط</td></tr>
+                    <tr><td>تشخیص نادرست تسک‌ها</td><td>متوسط</td><td>متوسط</td><td>امکان ویرایش دستی تسک‌ها توسط کاربر + بهبود پرامپت</td></tr>
+                    <tr><td>قطع سرویس OpenAI</td><td>کم</td><td>بالا</td><td>طراحی Fallback (ذخیره داده و Retry) و اعلان به مدیر</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION 20: CONCLUSION -->
+        <div class="section" id="s20">
+            <h2><span class="icon">۲۰</span> جمع‌بندی و پیشنهاد همکاری</h2>
+            <div class="highlight">
+                <p><strong>پلتفرم بیزنس کوچینگ صادرات (نسخه ۲.۰)</strong> با ترکیب هوشمندانه <strong>PHP، n8n، Cloud Code و OpenAI (Whisper + GPT-4)</strong>، یک راه‌حل قدرتمند و مقرون‌به‌صرفه برای هوشمندسازی فرآیندهای مدیریت صادرات ارائه می‌دهد. این سیستم با <strong>تحلیل خودکار جلسات ضبط شده و استخراج تسک‌های عملیاتی</strong>، فراتر از یک چت‌بات ساده عمل کرده و به‌عنوان یک <strong>دستیار هوشمند شنیداری-تحلیلی</strong>، ارزش بی‌نظیری برای تیم‌های مدیریتی ایجاد می‌کند.</p>
+            </div>
+
+            <h3>برآورد هزینه و منابع</h3>
+            <div class="table-wrapper">
+                <table>
+                    <tr><th>آیتم</th><th>برآورد</th></tr>
+                    <tr><td><strong>هزینه طراحی اولیه سیستم (دستمزد برنامه‌نویسان)</strong></td><td><span class="badge badge-red">۳۰۰ میلیون تومان</span></td></tr>
+                    <tr><td>توسعه‌دهندگان (۴ نفر)</td><td>۱ برنامه‌نویس بک‌اند (PHP)، ۱ برنامه‌نویس فرانت‌اند، ۱ دیتا آنالایزر، ۱ متخصص هوش مصنوعی و Cloud</td></tr>
+                    <tr><td><strong>هزینه ماهیانه تیم برای آینده (توسعه، تولید محتوا، پشتیبانی)</strong></td><td><span class="badge badge-orange">توافقی با توجه به نوع خواسته</span></td></tr>
+                    <tr><td>هزینه زیرساخت (سرور، دامنه، SSL، Cloud Code)</td><td>حدود ۵ تا ۱۰ میلیون تومان ماهانه</td></tr>
+                    <tr><td>هزینه مصرف OpenAI (Whisper + GPT-4)</td><td>متغییر با توجه به میزان مصرف</td></tr>
+                </table>
+            </div>
+
+            <h3>پیشنهاد همکاری</h3>
+            <ul>
+                <li><strong>نوع همکاری:</strong> قرارداد پروژه‌ای با تحویل فازهای مشخص و پرداخت مرحله‌ای</li>
+                <li><strong>تعهد زمانی:</strong> پروژه‌ای (بر اساس فازبندی تعیین شده)</li>
+                <li><strong>پرداخت:</strong> ۳۰٪ پیش‌پرداخت، مابقی بر اساس تحویل هر فاز</li>
+                <li><strong>پشتیبانی:</strong> ۳ ماه پس از تحویل نهایی، رایگان</li>
+                <li><strong>هزینه طراحی اولیه:</strong> ۳۰۰ میلیون تومان به عنوان دستمزد برنامه‌نویسان (شامل ۴ نفر تیم توسعه)</li>
+                <li><strong>هزینه ماهیانه آتی:</strong> با توجه به نیازهای توسعه، تولید محتوا و پشتیبانی، به‌صورت توافقی تعیین می‌شود</li>
+            </ul>
+
+            <p style="text-align: center; margin-top: 24px; font-size: 18px; font-weight: 700;">برای شروع همکاری، لطفاً یک جلسه آنلاین (Google Meet) جهت بررسی دقیق‌تر نیازمندی‌ها هماهنگ شود.</p>
+        </div>
+
+        <!-- ===== صفحه پایانی قدرتمند (بدون کارت قیمت) ===== -->
+        <div class="final-cta">
+            <h2>Ready to Build<br>the Future of Export Business Coaching</h2>
+            <p>Let's turn your vision into a scalable, intelligent platform.</p>
+            <!-- دکمه Start که به واتساپ متصل است -->
+            <a href="https://wa.me/989196509802" target="_blank" class="btn-start">🚀 Let's Start</a>
+        </div>
+
+    </div> <!-- end container -->
+
+    <!-- ===== فوتر ===== -->
+    <div class="footer">
+        <p>پروپوزال پلتفرم بیزنس کوچینگ صادرات | نسخه ۲.۰ | تیر ۱۴۰۵</p>
+        <p>طراحی شده با معماری PHP + n8n + Cloud Code + OpenAI (Whisper + GPT-4)</p>
+        <p style="margin-top: 8px; color: var(--accent);">✨ مجهز به دستیار هوشمند تحلیل صوت و تولید خودکار تسک</p>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- اسکریپت‌های تعاملی                                           -->
+    <!-- ============================================================ -->
+    <script>
+        // ---- ۱. صفحه لودینگ ----
+        (function loading() {
+            const fill = document.getElementById('loadFill');
+            const percent = document.getElementById('loadPercent');
+            let p = 0;
+            const interval = setInterval(() => {
+                p += Math.floor(Math.random() * 8) + 2;
+                if (p >= 100) { p = 100;
+                    clearInterval(interval); }
+                fill.style.width = p + '%';
+                percent.textContent = p + '%';
+                if (p === 100) {
+                    setTimeout(() => {
+                        document.getElementById('loading').classList.add('hide');
+                    }, 400);
+                }
+            }, 120);
+        })();
+
+        // ---- ۲. نوار پیشرفت مطالعه ----
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+        });
+
+        // ---- ۳. منوی کناری شناور (هایلایت) ----
+        const sidebarLinks = document.querySelectorAll('.sidebar a');
+        const sections = document.querySelectorAll('.section');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach((sec, i) => {
+                const rect = sec.getBoundingClientRect();
+                if (rect.top <= 150) current = '#s' + (i + 1);
+            });
+            sidebarLinks.forEach(a => {
+                a.classList.toggle('active', a.getAttribute('href') === current);
+            });
+        });
+
+        // ---- ۴. کارت‌های آماری (شمارنده) ----
+        const counters = document.querySelectorAll('.stat-card .number');
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const target = parseInt(el.getAttribute('data-count'));
+                    let current = 0;
+                    const step = Math.ceil(target / 40);
+                    const timer = setInterval(() => {
+                        current += step;
+                        if (current >= target) { current = target;
+                            clearInterval(timer); }
+                        el.textContent = current;
+                    }, 30);
+                    counterObserver.unobserve(el);
+                }
+            });
+        }, { threshold: 0.5 });
+        counters.forEach(c => counterObserver.observe(c));
+
+        // ---- ۱۰. انیمیشن اسکرول (Fade + Slide) ----
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+        sections.forEach(s => observer.observe(s));
+
+        // ---- ۹. دارک‌مود ----
+        const toggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        const saved = localStorage.getItem('theme') || 'light';
+        if (saved === 'dark') { html.setAttribute('data-theme', 'dark');
+            toggle.textContent = '☀️'; }
+        toggle.addEventListener('click', () => {
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            const next = isDark ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+            // نمودارها را دوباره رسم کن (رنگ‌ها تطبیق پیدا کنند)
+            setTimeout(initCharts, 100);
+        });
+
+        // ---- ۱۱. نمودارهای واقعی (Chart.js) ----
+        function initCharts() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#E8F0F5' : '#1A2E3A';
+            const gridColor = isDark ? '#3A5A6A' : '#D0DEE8';
+
+            const ctxBar = document.getElementById('chartBar')?.getContext('2d');
+            const ctxPie = document.getElementById('chartPie')?.getContext('2d');
+            const ctxRadar = document.getElementById('chartRadar')?.getContext('2d');
+            if (!ctxBar) return;
+
+            // Bar
+            new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['فروش', 'بازاریابی', 'تحلیل', 'پشتیبانی'],
+                    datasets: [{ label: 'عملکرد', data: [85, 70, 90, 65], backgroundColor: ['#0F4C5C',
+                            '#1A6E82', '#D48C2C', '#7A9AAA'
+                        ] }]
+                },
+                options: { responsive: true, plugins: { legend: { labels: { color: textColor } } },
+                    scales: { y: { ticks: { color: textColor }, grid: { color: gridColor } },
+                    x: { ticks: { color: textColor }, grid: { color: gridColor } } } }
+            });
+
+            // Pie
+            new Chart(ctxPie, {
+                type: 'pie',
+                data: {
+                    labels: ['فروش', 'بازاریابی', 'تحلیل'],
+                    datasets: [{ data: [45, 30, 25], backgroundColor: ['#0F4C5C', '#D48C2C', '#1A6E82'] }]
+                },
+                options: { responsive: true, plugins: { legend: { labels: { color: textColor } } } }
+            });
+
+            // Radar
+            new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: ['فروش', 'بازاریابی', 'تحلیل', 'پشتیبانی', 'رهبری'],
+                    datasets: [{ label: 'امتیاز تیم', data: [80, 70, 90, 60, 85],
+                        backgroundColor: 'rgba(15,76,92,0.2)',
+                        borderColor: '#0F4C5C', pointBackgroundColor: '#D48C2C' }]
+                },
+                options: { responsive: true, plugins: { legend: { labels: { color: textColor } } },
+                    scales: { r: { ticks: { color: textColor }, grid: { color: gridColor } } } }
+            });
+        }
+        setTimeout(initCharts, 600);
+
+        // ---- اسکرول نرم برای لینک‌ها ----
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // ---- تابع اشتراک‌گذاری لینک (برای دکمه ✉️) ----
+        function shareLink() {
+            const url = window.location.href;
+            const title = document.title;
+            if (navigator.share) {
+                navigator.share({
+                    title: title,
+                    url: url
+                }).catch(() => {});
+            } else {
+                // Fallback: کپی لینک در کلیپ‌بورد
+                navigator.clipboard.writeText(url).then(() => {
+                    alert('✅ لینک با موفقیت کپی شد!');
+                }).catch(() => {
+                    // اگر کلیپ‌بورد کار نکرد، با پرامپت نمایش بده
+                    prompt('لینک را کپی کنید:', url);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
